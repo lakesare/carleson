@@ -929,22 +929,6 @@ lemma simplify_factor_aux₄ [TopologicalSpace E₁] [ESeminormedAddMonoid E₁]
   · exact hp' ▸ d_pos_aux₀ hF |>.ne'
   · exact hp' ▸ d_ne_top_aux₀ hF
 
-lemma simplify_factor₄ {D : ℝ≥0∞} [TopologicalSpace E₁] [ESeminormedAddMonoid E₁] (hq₀' : q₀ ≠ ⊤)
-    (hp₀ : p₀ ∈ Ioc 0 q₀) (hp₁ : p₁ ∈ Ioc 0 q₁) (ht : t ∈ Ioo 0 1)
-    (hp₀p₁ : p₀ = p₁)
-    (hq₀q₁ : q₀ ≠ q₁) (hp : p⁻¹ = (1 - t) * p₀⁻¹ + t * p₁⁻¹)
-    (hq : q⁻¹ = (1 - t) * q₀⁻¹ + t * q₁⁻¹)
-    (hC₀ : 0 < C₀) (hC₁ : 0 < C₁)
-    (hF : eLpNorm f p μ ∈ Ioo 0 ⊤)
-    (hD : D = d p p₀ q₀ p₁ q₁ C₀ C₁ μ f) :
-    (↑C₀ * eLpNorm f p μ) ^ q₀.toReal * (D ^ (q.toReal - q₀.toReal)) =
-    C₀ ^ ((1 - t).toReal * q.toReal) * C₁ ^ (t.toReal * q.toReal) * eLpNorm f p μ ^ q.toReal := by
-  have p₀pos : 0 < p₀ := hp₀.1
-  have p₀ne_top : p₀ ≠ ⊤ := ne_top_of_le_ne_top hq₀' hp₀.2
-  rw [← simplify_factor₃] <;> try assumption
-  rw [simplify_factor₀ (ht := ht) (hD := hD)] <;> assumption
-
-
 lemma simplify_factor₅ {D : ℝ≥0∞} [TopologicalSpace E₁] [ESeminormedAddMonoid E₁] (hq₁' : q₁ ≠ ⊤)
     (hp₀ : p₀ ∈ Ioc 0 q₀) (hp₁ : p₁ ∈ Ioc 0 q₁)
     (ht : t ∈ Ioo 0 1)
@@ -1040,8 +1024,8 @@ lemma exists_hasStrongType_real_interpolation_aux₁ {f : α → E₁}
       congr 3
       · rw [lintegral_rpow_of_gt_abs, sub_add_cancel, ENNReal.ofReal_div_of_pos,
             div_eq_mul_inv, ← ofReal_inv_of_pos, ← ENNReal.ofReal_rpow_of_pos] <;> try positivity
-        rw [← mul_assoc, simplify_factor₄ (ht := ht) (hC₁ := hC₁) (hq₀' := hq₀q₁.ne_top)]
-            <;> try assumption
+        rw [← mul_assoc, ← simplify_factor₃ hp₀.1 (ne_top_of_le_ne_top hq₀q₁.ne_top hp₀.2) ht hp hp₀p₁,
+          simplify_factor₀ (ht := ht) (hC₁ := hC₁) (hq₀' := hq₀q₁.ne_top)] <;> assumption
         · linarith
       · split_ifs with is_q₁top
         · rw [mul_zero, mul_zero]
