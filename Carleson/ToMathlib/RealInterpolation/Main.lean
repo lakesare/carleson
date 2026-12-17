@@ -929,21 +929,6 @@ lemma simplify_factor_aux₄ [TopologicalSpace E₁] [ESeminormedAddMonoid E₁]
   · exact hp' ▸ d_pos_aux₀ hF |>.ne'
   · exact hp' ▸ d_ne_top_aux₀ hF
 
-lemma simplify_factor₅ {D : ℝ≥0∞} [TopologicalSpace E₁] [ESeminormedAddMonoid E₁] (hq₁' : q₁ ≠ ⊤)
-    (hp₀ : p₀ ∈ Ioc 0 q₀) (hp₁ : p₁ ∈ Ioc 0 q₁)
-    (ht : t ∈ Ioo 0 1)
-    (hp₀p₁ : p₀ = p₁)
-    (hq₀q₁ : q₀ ≠ q₁) (hp : p⁻¹ = (1 - t) * p₀⁻¹ + t * p₁⁻¹)
-    (hq : q⁻¹ = (1 - t) * q₀⁻¹ + t * q₁⁻¹)
-    (hC₀ : 0 < C₀) (hC₁ : 0 < C₁)
-    (hF : eLpNorm f p μ ∈ Ioo 0 ⊤)
-    (hD : D = d p p₀ q₀ p₁ q₁ C₀ C₁ μ f) :
-    (↑C₁ * eLpNorm f p μ) ^ q₁.toReal * (D ^ (q.toReal - q₁.toReal)) =
-    C₀ ^ ((1 - t).toReal * q.toReal) * C₁ ^ (t.toReal * q.toReal) * eLpNorm f p μ ^ q.toReal := by
-  have p₁ne_top : p₁ ≠ ⊤ := ne_top_of_le_ne_top hq₁' hp₁.2
-  rw [← simplify_factor₃ hp₁.1 p₁ne_top (mem_sub_Ioo one_ne_top ht) (switch_exponents ht hp) hp₀p₁.symm,
-    simplify_factor₁ hq₁' hp₀ hp₁ ht hq₀q₁ hp hq hC₀ hC₁ hF hD]
-
 /-- The estimate for the real interpolation theorem in case `p₀ < p₁`. -/
 lemma exists_hasStrongType_real_interpolation_aux {p₀ p₁ q₀ q₁ p q : ℝ≥0∞} {A : ℝ≥0}
     [TopologicalSpace E₁] [ESeminormedAddMonoid E₁]
@@ -1034,8 +1019,10 @@ lemma exists_hasStrongType_real_interpolation_aux₁ {f : α → E₁}
           rw [mul_one, mul_one, setLIntegral_congr (Filter.EventuallyEq.symm Ioi_ae_eq_Ici),
           lintegral_Ioi_rpow_of_lt_abs, sub_add_cancel, ENNReal.ofReal_div_of_pos,
             div_eq_mul_inv, ← ofReal_inv_of_pos, ← ENNReal.ofReal_rpow_of_pos] <;> try positivity
-          rw [← mul_assoc, simplify_factor₅ (hC₀ := hC₀) (ht := ht) (q₀ := q₀) (q₁ := q₁) (p₀ := p₀)
-              (p₁ := p₁)] <;> try assumption
+          rw [← mul_assoc, ← simplify_factor₃ hp₁.1 (ne_top_of_le_ne_top is_q₁top hp₁.2)
+              (mem_sub_Ioo one_ne_top ht) (switch_exponents ht hp) hp₀p₁.symm,
+            simplify_factor₁ (hC₀ := hC₀) (ht := ht) (q₀ := q₀) (q₁ := q₁) (p₀ := p₀) (p₁ := p₁)]
+            <;> assumption
           · rw [abs_of_neg] <;> linarith
           · rw [abs_of_neg] <;> linarith
           · linarith
