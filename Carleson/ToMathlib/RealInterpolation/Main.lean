@@ -960,30 +960,6 @@ lemma simplify_factor₅ {D : ℝ≥0∞} [TopologicalSpace E₁] [ESeminormedAd
   rw [← simplify_factor₃ hp₁.1 p₁ne_top (mem_sub_Ioo one_ne_top ht) (switch_exponents ht hp) hp₀p₁.symm,
     simplify_factor₁ hq₁' hp₀ hp₁ ht hq₀q₁ hp hq hC₀ hC₁ hF hD]
 
-/-- The trivial case for the estimate in the real interpolation theorem
-when the `L^p` norm of `f` vanishes. -/
-lemma exists_hasStrongType_real_interpolation_aux₀ {p₀ p₁ q₀ q₁ p q : ℝ≥0∞}
-    [TopologicalSpace E₁] [ESeminormedAddMonoid E₁] [TopologicalSpace E₂] [ContinuousENorm E₂]
-    (hp₀ : p₀ ∈ Ioc 0 q₀) (hp₁ : p₁ ∈ Ioc 0 q₁) (ht : t ∈ Ioo 0 1)
-    {C₀ : ℝ≥0}
-    (hp : p⁻¹ = (1 - t) / p₀ + t / p₁)
-    (hq : q⁻¹ = (1 - t) / q₀ + t / q₁)
-    (h₀T : HasWeakType T p₀ q₀ μ ν C₀)
-    (h₂T : PreservesAEStrongMeasurability (μ := μ) (ν := ν) T p) (hf : MemLp f p μ)
-    (hF : eLpNorm f p μ = 0) :
-    eLpNorm (T f) q ν = 0 := by
-  have p_pos : 0 < p := interpolated_pos' hp₀.1 hp₁.1 (ne_top_of_Ioo ht) hp
-  have q₀pos : 0 < q₀ := pos_of_rb_Ioc hp₀
-  have q₁pos : 0 < q₁ := pos_of_rb_Ioc hp₁
-  have q_pos : 0 < q := interpolated_pos' q₀pos q₁pos (ne_top_of_Ioo ht) hq
-  have hf₂ : eLpNorm f p₀ μ = 0 := eLpNorm_eq_zero_of_eLpNorm_eq_zero p_pos.ne' hF
-  have hf₁ : MemLp f p₀ μ := by rw [memLp_iff, hf₂]; exact zero_lt_top
-  have := (h₀T f hf₁).2
-  rw [hf₂, mul_zero] at this
-  have wnorm_0 : wnorm (T f) q₀ ν = 0 := nonpos_iff_eq_zero.mp this
-  have : (fun y ↦ ‖(T f) y‖ₑ) =ᵐ[ν] 0 := (wnorm_eq_zero_iff (h₀T f hf₁).1 q₀pos.ne').mp wnorm_0
-  rwa [← eLpNorm_enorm _ (h₂T hf), eLpNorm_eq_zero_iff q_pos.ne']
-
 /-- The estimate for the real interpolation theorem in case `p₀ < p₁`. -/
 lemma exists_hasStrongType_real_interpolation_aux {p₀ p₁ q₀ q₁ p q : ℝ≥0∞} {A : ℝ≥0}
     [TopologicalSpace E₁] [ESeminormedAddMonoid E₁]
@@ -1004,7 +980,7 @@ lemma exists_hasStrongType_real_interpolation_aux {p₀ p₁ q₀ q₁ p q : ℝ
   have hq₁ : 0 < q₁ := pos_of_rb_Ioc hp₁
   rcases (eq_zero_or_pos (eLpNorm f p μ)) with hF | hF
   · refine le_of_eq_of_le ?_ zero_le
-    apply exists_hasStrongType_real_interpolation_aux₀ (hp := hp) (hq := hq) <;> try assumption
+    exact weaktype_aux₀ p₀ q hq₀ (interpolated_pos' hp₀.1 hp₁.1 (ne_top_of_Ioo ht) hp) h₀T hF
   · let spf := spf_ch (toReal_mem_Ioo ht) hq₀q₁ hp₀.1 hq₀ hp₁.1 hq₁ hp₀p₁.ne hC₀ hC₁ ⟨hF, hf⟩
     apply combine_estimates₁ <;> try assumption
     on_goal 1 => unfold spf
@@ -1114,7 +1090,7 @@ lemma exists_hasStrongType_real_interpolation_aux₂ {f : α → E₁}
   have p_eq_p₀ : p = p₀ := (interp_exp_eq hp₀p₁ ht hp).symm
   rcases (eq_zero_or_pos (eLpNorm f p μ)) with hF | snorm_pos
   · refine le_of_eq_of_le ?_ zero_le
-    apply exists_hasStrongType_real_interpolation_aux₀ (hp := hp) (hq := hq) <;> try assumption
+    exact weaktype_aux₀ p₀ q q₀pos (p_eq_p₀ ▸ hp₀.1) h₀T hF
   · have hF : eLpNorm f p μ ∈ Ioo 0 ⊤ := ⟨snorm_pos, hf⟩
     have M_pos : 0 < M := toReal_pos (d_pos hC₀ hC₁ hF).ne' (d_ne_top hC₀ hC₁ hF)
     have coe_q : ENNReal.ofReal q.toReal = q :=
